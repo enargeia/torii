@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- title — change this to your site name -->
+  <title>Shrine Gate — template</title>
+
+  <!-- inline styles -->
+  <style>
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       theme colors
+       customize these to match your site
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    :root {
+      --void: #050208;
+      --opal-lavender: #c4b5fd;
+      --mist: #c8bfdb;
+      --dust: #8a8098;
+      --ghost: #f0e6ff;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--void);
+    }
+
+    /* vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(5,2,8,0.9) 100%);
+    }
+
+    /* page title */
+    .page-title {
+      position: fixed;
+      top: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: clamp(1.4rem, 4vw, 3.5rem);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      background: linear-gradient(
+        135deg,
+        #ff7eb3, #c4b5fd, #5eead4, #fde68a, #fca5a5,
+        #c084fc, #818cf8, #ff7eb3
+      );
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 6s ease-in-out infinite;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    .page-title.faded {
+      opacity: 0.15;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* tunnel viewport */
+    .tunnel-viewport {
+      position: fixed;
+      inset: 0;
+      perspective: 900px;
+      perspective-origin: 50% 58%;
+      overflow: hidden;
+    }
+
+    .tunnel {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    /* torii gate */
+    .torii {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      width: 520px;
+      height: 420px;
+      margin-left: -260px;
+      margin-top: -170px;
+    }
+
+    .torii-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      animation: gateFloat var(--float-dur, 5s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    @keyframes gateFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* pillars */
+    .torii-pillar {
+      position: absolute;
+      bottom: 0;
+      width: 32px;
+      height: 92%;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(
+        180deg,
+        var(--gate-color) 0%,
+        var(--gate-color) 75%,
+        color-mix(in srgb, var(--gate-color), #000 60%) 75%,
+        color-mix(in srgb, var(--gate-color), #000 70%) 100%
+      );
+      box-shadow:
+        0 0 15px color-mix(in srgb, var(--gate-color), transparent 40%),
+        inset -4px 0 8px rgba(0,0,0,0.3),
+        inset 4px 0 8px rgba(255,255,255,0.05);
+      transition: box-shadow 0.4s ease, filter 0.4s ease;
+    }
+
+    .torii-pillar.left {
+      left: 50px;
+    }
+
+    .torii-pillar.right {
+      right: 50px;
+    }
+
+    /* pillar text */
+    .torii-pillar-text {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: rgba(0, 0, 0, 0.5);
+      text-transform: uppercase;
+      pointer-events: none;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* kasagi */
+    .torii-kasagi {
+      position: absolute;
+      top: 0;
+      left: -16px;
+      width: calc(100% + 32px);
+      height: 28px;
+      background: var(--gate-color);
+      border-radius: 80% 80% 0 0 / 50% 50% 0 0;
+      box-shadow:
+        0 0 24px color-mix(in srgb, var(--gate-color), transparent 30%),
+        0 4px 12px rgba(0,0,0,0.5),
+        inset 0 -3px 6px rgba(0,0,0,0.3),
+        inset 0 4px 6px rgba(255,255,255,0.08);
+      transition: box-shadow 0.4s ease;
+    }
+
+    /* shimagi */
+    .torii-shimagi {
+      position: absolute;
+      top: 26px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--gate-color), #000 15%),
+        color-mix(in srgb, var(--gate-color), #000 25%)
+      );
+      box-shadow:
+        0 0 10px color-mix(in srgb, var(--gate-color), transparent 50%),
+        inset 0 2px 4px rgba(255,255,255,0.05);
+    }
+
+    /* nuki */
+    .torii-nuki {
+      position: absolute;
+      top: 62px;
+      left: 50px;
+      right: 50px;
+      height: 16px;
+      background: var(--gate-color);
+      border-radius: 2px;
+      box-shadow:
+        0 0 12px color-mix(in srgb, var(--gate-color), transparent 40%),
+        inset 0 -2px 4px rgba(0,0,0,0.3),
+        inset 0 2px 3px rgba(255,255,255,0.06);
+      transition: box-shadow 0.4s ease;
+    }
+
+    /* nuki-end caps */
+    .torii-nuki-cap {
+      position: absolute;
+      top: 56px;
+      width: 40px;
+      height: 28px;
+      background: color-mix(in srgb, var(--gate-color), #000 10%);
+      border-radius: 3px;
+      box-shadow: inset 0 -2px 4px rgba(0,0,0,0.3);
+    }
+
+    .torii-nuki-cap.left {
+      left: 46px;
+    }
+
+    .torii-nuki-cap.right {
+      right: 46px;
+    }
+
+    /* gakuzuka */
+    .torii-gakuzuka {
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 26px;
+      background: color-mix(in srgb, var(--gate-color), #000 20%);
+      border-radius: 3px;
+      border: 1px solid color-mix(in srgb, var(--gate-color), #000 40%);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--gate-color), transparent 60%);
+    }
+
+    /* gate states */
+    .torii.current .torii-kasagi {
+      box-shadow:
+        0 0 50px color-mix(in srgb, var(--gate-color), transparent 5%),
+        0 0 100px color-mix(in srgb, var(--gate-color), transparent 25%),
+        0 0 160px color-mix(in srgb, var(--gate-color), transparent 55%),
+        0 4px 12px rgba(0,0,0,0.5),
+        inset 0 -3px 6px rgba(0,0,0,0.3),
+        inset 0 4px 6px rgba(255,255,255,0.08);
+    }
+
+    .torii.current .torii-pillar {
+      box-shadow:
+        0 0 35px color-mix(in srgb, var(--gate-color), transparent 10%),
+        0 0 70px color-mix(in srgb, var(--gate-color), transparent 35%),
+        0 0 120px color-mix(in srgb, var(--gate-color), transparent 60%),
+        inset -4px 0 8px rgba(0,0,0,0.3),
+        inset 4px 0 8px rgba(255,255,255,0.05);
+    }
+
+    .torii.current .torii-nuki {
+      box-shadow:
+        0 0 30px color-mix(in srgb, var(--gate-color), transparent 10%),
+        0 0 60px color-mix(in srgb, var(--gate-color), transparent 40%),
+        0 0 100px color-mix(in srgb, var(--gate-color), transparent 65%),
+        inset 0 -2px 4px rgba(0,0,0,0.3),
+        inset 0 2px 3px rgba(255,255,255,0.06);
+    }
+
+    .torii.current .torii-pillar-text {
+      color: rgba(0,0,0,0.7);
+    }
+
+    .torii.clickable {
+      pointer-events: auto;
+    }
+
+    .torii.clickable:hover .torii-pillar,
+    .torii.clickable:hover .torii-kasagi,
+    .torii.clickable:hover .torii-nuki,
+    .torii.clickable:hover .torii-shimagi {
+      filter: brightness(1.3) saturate(1.2);
+    }
+
+    /* gate label */
+    .gate-label {
+      position: fixed;
+      bottom: 28%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .gate-label.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gate-label-name {
+      display: block;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+      color: var(--label-color, var(--opal-lavender));
+      text-shadow:
+        0 0 20px var(--label-color, var(--opal-lavender)),
+        0 0 50px var(--label-color, var(--opal-lavender)),
+        0 0 80px color-mix(in srgb, var(--label-color, var(--opal-lavender)), transparent 50%);
+      letter-spacing: 0.2em;
+    }
+
+    .gate-label-desc {
+      display: block;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: clamp(0.75rem, 1.5vw, 1.2rem);
+      color: var(--mist);
+      margin-top: 0.4em;
+      letter-spacing: 0.12em;
+      opacity: 0.65;
+      font-style: italic;
+    }
+
+    /* wisp canvas */
+    #wispCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* scroll hint */
+    .scroll-hint {
+      position: fixed;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 1.2rem;
+      color: var(--dust);
+      letter-spacing: 0.15em;
+      opacity: 0.6;
+      animation: hintPulse 3s ease-in-out infinite;
+      transition: opacity 0.6s ease;
+      pointer-events: all;
+      cursor: pointer;
+    }
+
+    .scroll-hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.25; }
+    }
+
+    /* flash overlay */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      background: #000000;
+      transition: opacity 1.2s ease;
+    }
+
+    .flash-overlay.fade-black {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* responsive */
+    @media (max-width: 600px) {
+      .torii {
+        width: 320px;
+        height: 280px;
+        margin-left: -160px;
+        margin-top: -120px;
+      }
+
+      .torii-pillar {
+        width: 22px;
+      }
+
+      .torii-pillar.left { left: 30px; }
+      .torii-pillar.right { right: 30px; }
+
+      .torii-kasagi {
+        height: 20px;
+        left: -10px;
+        width: calc(100% + 20px);
+      }
+
+      .torii-shimagi {
+        top: 18px;
+        height: 10px;
+      }
+
+      .torii-nuki {
+        top: 46px;
+        height: 12px;
+        left: 30px;
+        right: 30px;
+      }
+
+      .torii-nuki-cap {
+        top: 40px;
+        width: 28px;
+        height: 22px;
+      }
+
+      .torii-nuki-cap.left { left: 26px; }
+      .torii-nuki-cap.right { right: 26px; }
+
+      .torii-gakuzuka {
+        top: 27px;
+        width: 44px;
+        height: 20px;
+      }
+
+      .tunnel-viewport {
+        perspective: 600px;
+      }
+
+      .tunnel.walking {
+        transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateZ(600px) scale(1.15) !important;
+      }
+
+      .torii-pillar-text {
+        font-size: 0.55rem;
+      }
+    }
+
+    /* yume nikki–style modal */
+    .yn-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.55);
+      cursor: default;
+      animation: yn-overlay-in 0.6s ease-out;
+    }
+
+    @keyframes yn-overlay-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .yn-modal-overlay.dismissed {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .yn-modal {
+      background: rgba(10, 5, 28, 0.92);
+      border: 3px solid #5a4a8a;
+      outline: 2px solid #2a1f4e;
+      outline-offset: 2px;
+      box-shadow:
+        inset 0 0 0 1px rgba(196, 181, 253, 0.12),
+        0 0 40px rgba(100, 60, 180, 0.25);
+      padding: 2em 3em 1.5em;
+      min-width: 260px;
+      max-width: 90vw;
+      text-align: center;
+      image-rendering: pixelated;
+      animation: yn-box-in 0.5s ease-out 0.3s both;
+    }
+
+    @keyframes yn-box-in {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .yn-modal-text {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      color: #e0d6f5;
+      letter-spacing: 0.01em;
+      margin: 0 0 1.4em;
+      text-shadow:
+        0 0 6px rgba(196, 181, 253, 0.35),
+        1px 1px 0 #1a0f2e;
+      line-height: 1.6;
+    }
+
+    .yn-modal-text-header {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      letter-spacing: 0.18em;
+      display: block;
+      margin-bottom: 0.5em;
+    }
+
+    .yn-modal-btn {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+      letter-spacing: 0.2em;
+      color: #e0d6f5;
+      background: rgba(42, 31, 78, 0.7);
+      border: 2px solid #5a4a8a;
+      padding: 0.45em 2.2em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-shadow: 0 0 4px rgba(196, 181, 253, 0.3);
+      position: relative;
+    }
+
+    /* caret arrow */
+    .yn-modal-btn::before {
+      content: '\25B6';
+      position: absolute;
+      left: 0.5em;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7em;
+      color: #c4b5fd;
+      animation: yn-caret-blink 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes yn-caret-blink {
+      50% { opacity: 0; }
+    }
+
+    .yn-modal-btn:hover,
+    .yn-modal-btn:focus-visible {
+      background: rgba(90, 74, 138, 0.5);
+      border-color: #c4b5fd;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(196, 181, 253, 0.3);
+      outline: none;
+    }
+
+    .yn-modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .gate-enter-btn {
+      display: block;
+      margin: 0.6em auto 0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--opal-lavender);
+      background: rgba(10, 5, 28, 0.6);
+      border: 1px solid rgba(196, 181, 253, 0.3);
+      padding: 0.3em 1em;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 201;
+    }
+
+    .gate-enter-btn:hover {
+      background: rgba(90, 74, 138, 0.4);
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .gate-enter-btn:active {
+      transform: scale(0.95);
+    }
+
+    #scrollHint {
+      pointer-events: all !important;
+      z-index: 99999 !important;
+      position: fixed !important;
+    }
+
+    .vignette {
+      pointer-events: none !important;
+    }
+
+    #wispCanvas {
+      pointer-events: none !important;
+    }
+
+    .tunnel-viewport {
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+
+  <!-- page title — change this text to your own title -->
+  <h1 class="page-title">SHRINES</h1>
+
+  <div class="tunnel-viewport">
+    <div class="tunnel" id="tunnel"></div>
+  </div>
+
+  <div class="gate-label" id="gateLabel">
+    <span class="gate-label-name" id="gateLabelName"></span>
+    <span class="gate-label-desc" id="gateLabelDesc"></span>
+    <button class="gate-enter-btn" id="gateEnterBtn">ENTER</button>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint">click to return</div>
+
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <canvas id="wispCanvas"></canvas>
+
+  <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       intro modal — edit the text below to match your theme
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+  <div class="yn-modal-overlay" id="shrineModal">
+    <div class="yn-modal">
+      <p class="yn-modal-text">
+        <span class="yn-modal-text-header">welcome to the shrine gate</span><br>
+        scroll with your mouse wheel (or use the up/down arrow keys)<br>
+        to walk the path, and click (or press the enter key)<br>
+        at a gate to enter it.<br><br>
+        you may return to the start at any time<br>
+        by clicking the "return" button<br>
+        at the bottom of the screen.
+      </p>
+      <button class="yn-modal-btn" id="shrineModalBtn">OK</button>
+    </div>
+  </div>
+
+  <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       audio placeholders
+       replace these src urls with your own audio files,
+       or remove the <audio> elements if you don't need sound
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+  <!-- modal button sfx (optional) -->
+  <audio id="boopAudio" preload="auto">
+    <source src="https://example.com/your-sound-effect.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ambient background loop (optional) -->
+  <audio id="ambientAudio" loop preload="auto">
+    <source src="https://example.com/your-ambient-track.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- enter-shrine footstep sound (optional) -->
+  <audio id="enterShrineAudio" preload="auto">
+    <source src="https://example.com/your-footstep-sound.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- inline javascript -->
+  <script>
+    /* shrine data */
+    /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+       edit the shrines array below:
+       - name:        the name shown on the gate
+       - url:         where clicking the gate takes the visitor
+       - color:       the glow color for this gate
+       - description: a short line shown below the name
+       you can add or remove entries as needed
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
+    var SHRINES = [
+      {
+        name: 'Example Shrine One',
+        url: '/path/to/your-page.html',
+        color: '#ff7eb3',
+        description: 'a short description for this shrine'
+      },
+      {
+        name: 'Example Shrine Two',
+        url: '/path/to/another-page.html',
+        color: '#ffab8a',
+        description: 'another brief line'
+      },
+      {
+        name: 'Example Shrine Three',
+        url: '/path/to/third-page.html',
+        color: '#fff59e',
+        description: 'something evocative'
+      },
+      {
+        name: 'Example Shrine Four',
+        url: '/path/to/fourth-page.html',
+        color: '#99c491',
+        description: 'a quieter corner'
+      },
+      {
+        name: 'Example Shrine Five',
+        url: '/path/to/fifth-page.html',
+        color: '#97e2ff',
+        description: 'an echo of somewhere'
+      },
+      {
+        name: 'Example Shrine Six',
+        url: '/path/to/sixth-page.html',
+        color: '#8975ff',
+        description: 'the last gate'
+      }
+    ];
+
+    /* config */
+    var GATE_SPACING = 400;
+    var LERP_FACTOR = 0.06;
+    var SCROLL_SPEED = 2.2;
+    var WISP_COUNT = Math.floor(Math.random() * 7);
+    var EYES_CHANCE = 0.12;
+
+    /* dom refs */
+    var tunnel = document.getElementById('tunnel');
+    var gateLabel = document.getElementById('gateLabel');
+    var gateLabelName = document.getElementById('gateLabelName');
+    var gateLabelDesc = document.getElementById('gateLabelDesc');
+    var gateEnterBtn = document.getElementById('gateEnterBtn');
+    var scrollHint = document.getElementById('scrollHint');
+    var flashOverlay = document.getElementById('flashOverlay');
+    var pageTitle = document.querySelector('.page-title');
+    var wispCanvas = document.getElementById('wispCanvas');
+    var wispCtx = wispCanvas.getContext('2d');
+
+    /* state */
+    var targetZ = 0;
+    var currentZ = 0;
+    var currentGateIndex = -1;
+    var navigating = false;
+    var hasScrolled = false;
+
+    var minZ = -50;
+    var maxZ = (SHRINES.length - 1) * GATE_SPACING + 100;
+
+    /* build gates */
+    var gateElements = [];
+
+    SHRINES.forEach(function(shrine, i) {
+      var torii = document.createElement('div');
+      torii.classList.add('torii');
+      torii.style.setProperty('--gate-color', shrine.color);
+
+      var rotateY = (i % 2 === 0 ? 1 : -1) * (0.3 + Math.random() * 0.7);
+      var zPos = -i * GATE_SPACING;
+      torii.style.transform = 'translateZ(' + zPos + 'px) rotateY(' + rotateY + 'deg)';
+      torii.style.setProperty('--float-dur', (4.5 + Math.random() * 3) + 's');
+      torii.style.setProperty('--float-delay', (-Math.random() * 5) + 's');
+      torii.dataset.index = i;
+      torii.dataset.z = zPos;
+
+      var inner = document.createElement('div');
+      inner.classList.add('torii-inner');
+
+      var kasagi = document.createElement('div');
+      kasagi.classList.add('torii-kasagi');
+      inner.appendChild(kasagi);
+
+      var shimagi = document.createElement('div');
+      shimagi.classList.add('torii-shimagi');
+      inner.appendChild(shimagi);
+
+      var gakuzuka = document.createElement('div');
+      gakuzuka.classList.add('torii-gakuzuka');
+      inner.appendChild(gakuzuka);
+
+      var capL = document.createElement('div');
+      capL.classList.add('torii-nuki-cap', 'left');
+      inner.appendChild(capL);
+
+      var capR = document.createElement('div');
+      capR.classList.add('torii-nuki-cap', 'right');
+      inner.appendChild(capR);
+
+      var nuki = document.createElement('div');
+      nuki.classList.add('torii-nuki');
+      inner.appendChild(nuki);
+
+      var pillarL = document.createElement('div');
+      pillarL.classList.add('torii-pillar', 'left');
+      var textL = document.createElement('span');
+      textL.classList.add('torii-pillar-text');
+      textL.textContent = shrine.name;
+      pillarL.appendChild(textL);
+      inner.appendChild(pillarL);
+
+      var pillarR = document.createElement('div');
+      pillarR.classList.add('torii-pillar', 'right');
+      var textR = document.createElement('span');
+      textR.classList.add('torii-pillar-text');
+      textR.textContent = shrine.name;
+      pillarR.appendChild(textR);
+      inner.appendChild(pillarR);
+
+      torii.appendChild(inner);
+      torii.addEventListener('click', function() { handleGateClick(i); });
+
+      tunnel.appendChild(torii);
+      gateElements.push(torii);
+    });
+
+    /* will-o-wisps */
+
+    function resizeWispCanvas() {
+      wispCanvas.width = window.innerWidth;
+      wispCanvas.height = window.innerHeight;
+    }
+    resizeWispCanvas();
+    window.addEventListener('resize', resizeWispCanvas);
+
+    var FIRE_CORE  = { r: 255, g: 255, b: 220 };
+    var FIRE_MID   = { r: 255, g: 210, b: 80  };
+    var FIRE_OUTER = { r: 230, g: 150, b: 30  };
+    var FIRE_GLOW  = { r: 200, g: 130, b: 20  };
+
+    var PERSPECTIVE = 900;
+    var wisps = [];
+
+    for (var i = 0; i < WISP_COUNT; i++) {
+      var embers = [];
+      var emberCount = 18 + Math.floor(Math.random() * 14);
+      for (var e = 0; e < emberCount; e++) {
+        embers.push({
+          angle: Math.random() * Math.PI * 2,
+          dist:  0.4 + Math.random() * 1.2,
+          speed: 0.3 + Math.random() * 0.8,
+          size:  1.2 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2,
+          life:  Math.random(),
+          drift: (Math.random() - 0.5) * 0.5
+        });
+      }
+
+      var totalDepth = (SHRINES.length - 1) * GATE_SPACING + 300;
+      var wispZ  = -(Math.random() * totalDepth + 150);
+      var worldX = (Math.random() - 0.5) * 600;
+      var worldY = (Math.random() - 0.5) * 250 - 30;
+
+      wisps.push({
+        worldX: worldX, worldY: worldY, worldZ: wispZ,
+        x: 0, y: 0,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: (Math.random() - 0.5) * 0.1,
+        baseSize: 16 + Math.random() * 18,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.2 + Math.random() * 0.5,
+        drift: Math.random() * Math.PI * 2,
+        embers: embers
+      });
+    }
+
+    function drawWisps(time) {
+      var t = time * 0.001;
+      wispCtx.clearRect(0, 0, wispCanvas.width, wispCanvas.height);
+
+      var cx = wispCanvas.width / 2;
+      var cy = wispCanvas.height * 0.58;
+
+      var sorted = wisps.slice().sort(function(a, b) {
+        return (a.worldZ + currentZ) - (b.worldZ + currentZ);
+      });
+
+      wispCtx.globalCompositeOperation = 'lighter';
+
+      sorted.forEach(function(w) {
+        w.worldX += Math.sin(t * w.speed + w.drift) * 0.12;
+        w.worldY += Math.cos(t * w.speed * 0.6 + w.phase) * 0.08;
+
+        var effZ = w.worldZ + currentZ;
+        if (effZ > -10) return;
+
+        var scale = PERSPECTIVE / Math.abs(effZ);
+        if (scale < 0.04 || scale > 1.8) return;
+
+        var sx = cx + w.worldX * scale;
+        var sy = cy + w.worldY * scale;
+        var depthAlpha = Math.min(scale / 0.8, 1);
+        var pulse   = 0.7 + 0.3 * Math.sin(t * w.speed * 2 + w.phase);
+        var flicker = 0.85 + 0.15 * Math.sin(t * 12 + w.phase);
+        var intensity = pulse * flicker * depthAlpha;
+        var size = w.baseSize * scale;
+        if (size < 1) return;
+
+        var haloR = size * 3.5;
+        var halo = wispCtx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+        halo.addColorStop(0, 'rgba(' + FIRE_GLOW.r + ',' + FIRE_GLOW.g + ',' + FIRE_GLOW.b + ',' + (0.25 * intensity) + ')');
+        halo.addColorStop(0.3, 'rgba(' + FIRE_GLOW.r + ',' + FIRE_GLOW.g + ',' + FIRE_GLOW.b + ',' + (0.1 * intensity) + ')');
+        halo.addColorStop(1, 'rgba(200,130,20,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(sx, sy, haloR, 0, Math.PI * 2);
+        wispCtx.fillStyle = halo;
+        wispCtx.fill();
+
+        var midR = size * 1.5;
+        var mid = wispCtx.createRadialGradient(sx, sy, 0, sx, sy, midR);
+        mid.addColorStop(0, 'rgba(' + FIRE_MID.r + ',' + FIRE_MID.g + ',' + FIRE_MID.b + ',' + (0.7 * intensity) + ')');
+        mid.addColorStop(0.5, 'rgba(' + FIRE_OUTER.r + ',' + FIRE_OUTER.g + ',' + FIRE_OUTER.b + ',' + (0.35 * intensity) + ')');
+        mid.addColorStop(1, 'rgba(230,150,30,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(sx, sy, midR, 0, Math.PI * 2);
+        wispCtx.fillStyle = mid;
+        wispCtx.fill();
+
+        var coreR = size * 0.45;
+        var core = wispCtx.createRadialGradient(sx, sy, 0, sx, sy, coreR);
+        core.addColorStop(0, 'rgba(' + FIRE_CORE.r + ',' + FIRE_CORE.g + ',' + FIRE_CORE.b + ',' + (0.95 * intensity) + ')');
+        core.addColorStop(0.6, 'rgba(' + FIRE_MID.r + ',' + FIRE_MID.g + ',' + FIRE_MID.b + ',' + (0.5 * intensity) + ')');
+        core.addColorStop(1, 'rgba(255,210,80,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(sx, sy, coreR, 0, Math.PI * 2);
+        wispCtx.fillStyle = core;
+        wispCtx.fill();
+
+        w.embers.forEach(function(em) {
+          em.angle += em.speed * 0.02;
+          em.life  += 0.005 + em.speed * 0.003;
+          if (em.life > 1) {
+            em.life  = 0;
+            em.dist  = 0.4 + Math.random() * 0.6;
+            em.angle = Math.random() * Math.PI * 2;
+          }
+
+          var eDist  = size * (em.dist + em.life * 1.2);
+          var wobble = Math.sin(t * 5 + em.phase) * size * 0.15;
+          var ex     = sx + Math.cos(em.angle) * eDist + wobble * em.drift;
+          var ey     = sy + Math.sin(em.angle) * eDist - em.life * size * 0.3;
+          var eAlpha = (1 - em.life) * intensity * 0.9;
+          var eSize  = em.size * scale * (1 - em.life * 0.5);
+          if (eSize < 0.3) return;
+
+          var eGlow = wispCtx.createRadialGradient(ex, ey, 0, ex, ey, eSize * 3);
+          eGlow.addColorStop(0, 'rgba(' + FIRE_MID.r + ',' + FIRE_MID.g + ',' + FIRE_MID.b + ',' + (eAlpha * 0.5) + ')');
+          eGlow.addColorStop(1, 'rgba(255,210,80,0)');
+          wispCtx.beginPath();
+          wispCtx.arc(ex, ey, eSize * 3, 0, Math.PI * 2);
+          wispCtx.fillStyle = eGlow;
+          wispCtx.fill();
+
+          wispCtx.beginPath();
+          wispCtx.arc(ex, ey, eSize, 0, Math.PI * 2);
+          wispCtx.fillStyle = 'rgba(' + FIRE_CORE.r + ',' + FIRE_CORE.g + ',' + FIRE_CORE.b + ',' + eAlpha + ')';
+          wispCtx.fill();
+        });
+      });
+
+      wispCtx.globalCompositeOperation = 'source-over';
+    }
+
+    /* ominous eyes */
+
+    var eyesActive = false;
+    var eyesBlinkTimer = 0;
+    var eyesOpen = true;
+    var eyesNextBlink = 3 + Math.random() * 5;
+
+    var EYES_Z        = -((SHRINES.length) * GATE_SPACING + 400);
+    var EYES_BASE_SIZE = 5;
+    var EYES_SPACING   = 35;
+    var EYES_Y_OFFSET  = 0;
+
+    if (Math.random() < EYES_CHANCE) {
+      eyesActive = true;
+      console.log('(a secret stirs in the dark)');
+    }
+
+    window.summonEyes  = function() { eyesActive = true;  };
+    window.dismissEyes = function() { eyesActive = false; };
+
+    function drawEyes(time) {
+      if (!eyesActive) return;
+      var t = time * 0.001;
+
+      eyesBlinkTimer += 1 / 60;
+      if (eyesBlinkTimer > eyesNextBlink) {
+        eyesOpen = false;
+        setTimeout(function() {
+          eyesOpen = true;
+          eyesBlinkTimer = 0;
+          eyesNextBlink = 2 + Math.random() * 6;
+        }, 120 + Math.random() * 100);
+      }
+      if (!eyesOpen) return;
+
+      var effectiveZ = currentZ + EYES_Z;
+      var scale = PERSPECTIVE / Math.abs(effectiveZ);
+      if (scale < 0.05 || scale > 8) return;
+
+      var cx = wispCanvas.width / 2;
+      var cy = wispCanvas.height * 0.52 + EYES_Y_OFFSET * scale;
+      var eyeSize = EYES_BASE_SIZE * scale;
+      var spacing = EYES_SPACING * scale;
+      var leftX   = cx - spacing / 2;
+      var rightX  = cx + spacing / 2;
+      var swayX   = Math.sin(t * 0.3) * 2 * scale;
+      var swayY   = Math.cos(t * 0.4) * 1 * scale;
+      var closeness  = Math.min(scale / 2, 1);
+      var baseAlpha  = 0.3 + closeness * 0.6;
+      var flicker    = 0.9 + 0.1 * Math.sin(t * 7);
+
+      wispCtx.globalCompositeOperation = 'lighter';
+
+      [leftX + swayX, rightX + swayX].forEach(function(ex) {
+        var ey = cy + swayY;
+
+        var glow = wispCtx.createRadialGradient(ex, ey, 0, ex, ey, eyeSize * 5);
+        glow.addColorStop(0,   'rgba(255,40,20,' + (baseAlpha * 0.2 * flicker) + ')');
+        glow.addColorStop(0.4, 'rgba(255,20,10,' + (baseAlpha * 0.06 * flicker) + ')');
+        glow.addColorStop(1,   'rgba(255,0,0,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(ex, ey, eyeSize * 5, 0, Math.PI * 2);
+        wispCtx.fillStyle = glow;
+        wispCtx.fill();
+
+        var mid = wispCtx.createRadialGradient(ex, ey, 0, ex, ey, eyeSize * 2);
+        mid.addColorStop(0,   'rgba(255,80,30,' + (baseAlpha * 0.5 * flicker) + ')');
+        mid.addColorStop(0.5, 'rgba(255,40,10,' + (baseAlpha * 0.2 * flicker) + ')');
+        mid.addColorStop(1,   'rgba(255,20,0,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(ex, ey, eyeSize * 2, 0, Math.PI * 2);
+        wispCtx.fillStyle = mid;
+        wispCtx.fill();
+
+        var core = wispCtx.createRadialGradient(ex, ey, 0, ex, ey, eyeSize * 0.7);
+        core.addColorStop(0,   'rgba(255,220,180,' + (baseAlpha * 0.9 * flicker) + ')');
+        core.addColorStop(0.4, 'rgba(255,100,40,' + (baseAlpha * 0.6 * flicker) + ')');
+        core.addColorStop(1,   'rgba(255,50,10,0)');
+        wispCtx.beginPath();
+        wispCtx.arc(ex, ey, eyeSize * 0.7, 0, Math.PI * 2);
+        wispCtx.fillStyle = core;
+        wispCtx.fill();
+
+        wispCtx.beginPath();
+        wispCtx.arc(ex, ey, eyeSize * 0.15, 0, Math.PI * 2);
+        wispCtx.fillStyle = 'rgba(255,255,240,' + (baseAlpha * 0.8 * flicker) + ')';
+        wispCtx.fill();
+      });
+
+      wispCtx.globalCompositeOperation = 'source-over';
+    }
+
+    /* scroll input */
+    window.addEventListener('wheel', function(e) {
+      if (navigating) return;
+      e.preventDefault();
+
+      if (!hasScrolled) {
+        hasScrolled = true;
+        scrollHint.classList.add('hidden');
+        pageTitle.classList.add('faded');
+      }
+
+      targetZ += e.deltaY * SCROLL_SPEED;
+      targetZ = Math.max(minZ, Math.min(maxZ, targetZ));
+    }, { passive: false });
+
+    /* touch support */
+    var touchStartY = 0;
+    window.addEventListener('touchstart', function(e) {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', function(e) {
+      if (navigating) return;
+      var delta = touchStartY - e.touches[0].clientY;
+      touchStartY = e.touches[0].clientY;
+
+      if (!hasScrolled) {
+        hasScrolled = true;
+        scrollHint.classList.add('hidden');
+      }
+
+      targetZ += delta * SCROLL_SPEED * 1.5;
+      targetZ = Math.max(minZ, Math.min(maxZ, targetZ));
+    }, { passive: true });
+
+    /* determine current gate */
+    function updateCurrentGate() {
+      var closestIndex = -1;
+      var closestDist  = Infinity;
+
+      SHRINES.forEach(function(_, i) {
+        var effectiveZ = currentZ - (i * GATE_SPACING);
+        var dist = Math.abs(effectiveZ);
+        if (dist < closestDist) {
+          closestDist  = dist;
+          closestIndex = i;
+        }
+      });
+
+      if (closestDist < GATE_SPACING * 0.55 && closestIndex >= 0) {
+        if (currentGateIndex !== closestIndex) {
+          gateElements.forEach(function(g) { g.classList.remove('current', 'clickable'); });
+          currentGateIndex = closestIndex;
+          gateElements[closestIndex].classList.add('current', 'clickable');
+
+          var shrine = SHRINES[closestIndex];
+          gateLabelName.textContent = shrine.name;
+          gateLabelDesc.textContent = shrine.description;
+          gateLabel.style.setProperty('--label-color', shrine.color);
+          gateLabel.classList.add('visible');
+
+          if (gateEnterBtn) {
+            gateEnterBtn.style.color       = shrine.color;
+            gateEnterBtn.style.borderColor = shrine.color;
+            gateEnterBtn.style.textShadow  = '0 0 8px ' + shrine.color;
+            gateEnterBtn.onclick = function() { handleGateClick(closestIndex); };
+          }
+        }
+      } else {
+        gateElements.forEach(function(g) { g.classList.remove('current', 'clickable'); });
+        gateLabel.classList.remove('visible');
+        currentGateIndex = -1;
+      }
+
+      if (currentZ < 20) {
+        pageTitle.classList.remove('faded');
+      }
+    }
+
+    /* gate click */
+    function handleGateClick(index) {
+      if (navigating) return;
+      navigating = true;
+
+      var enterShrineAudio = document.getElementById('enterShrineAudio');
+      if (enterShrineAudio) {
+        enterShrineAudio.currentTime = 0;
+        enterShrineAudio.play().catch(function() {});
+      }
+
+      tunnel.classList.add('walking');
+
+      setTimeout(function() {
+        flashOverlay.classList.add('fade-black');
+      }, 400);
+
+      setTimeout(function() {
+        window.location.href = SHRINES[index].url;
+      }, 1600);
+    }
+
+    /* animation loop */
+    function animate(time) {
+      currentZ += (targetZ - currentZ) * LERP_FACTOR;
+      tunnel.style.transform = 'translateZ(' + currentZ + 'px)';
+      updateCurrentGate();
+      drawWisps(time || 0);
+      drawEyes(time || 0);
+      requestAnimationFrame(animate);
+    }
+
+    /* init */
+    targetZ = -50;
+    currentZ = -50;
+    animate(0);
+
+    /* modal + ambient + keyboard */
+
+    var shrineAmbient    = document.getElementById('ambientAudio');
+    var boopAudio        = document.getElementById('boopAudio');
+    var shrineModal      = document.getElementById('shrineModal');
+    var shrineModalBtn   = document.getElementById('shrineModalBtn');
+    var shrineAmbientStarted = false;
+
+    if (shrineAmbient) {
+      shrineAmbient.volume = 0.3;
+    }
+
+    function startShrineAmbient() {
+      if (shrineAmbientStarted) return;
+      if (shrineAmbient) {
+        shrineAmbient.play().catch(function() {});
+      }
+      shrineAmbientStarted = true;
+    }
+
+    if (shrineModal && shrineModalBtn) {
+      shrineModalBtn.addEventListener('click', function() {
+        if (boopAudio) {
+          boopAudio.currentTime = 0;
+          boopAudio.play().catch(function() {});
+        }
+        startShrineAmbient();
+        shrineModal.classList.add('dismissed');
+        setTimeout(function() { shrineModal.remove(); }, 500);
+      });
+    }
+
+    scrollHint.addEventListener('click', function() {
+      if (navigating) return;
+      navigating = true;
+
+      var enterShrineAudio = document.getElementById('enterShrineAudio');
+      if (enterShrineAudio) {
+        enterShrineAudio.currentTime = 0;
+        enterShrineAudio.play().catch(function() {});
+      }
+
+      tunnel.classList.add('walking');
+
+      setTimeout(function() {
+        flashOverlay.classList.add('fade-black');
+      }, 400);
+
+      setTimeout(function() {
+        /* change this url to your main/index page */
+        window.location.href = '/';
+      }, 1600);
+    });
+
+    /* keyboard navigation */
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowUp') {
+        targetZ += 120 * 2.2;
+        targetZ = Math.max(minZ, Math.min(maxZ, targetZ));
+      }
+      if (e.key === 'ArrowDown') {
+        targetZ -= 120 * 2.2;
+        targetZ = Math.max(minZ, Math.min(maxZ, targetZ));
+      }
+      if (e.key === 'Enter') {
+        if (currentGateIndex >= 0 && !navigating) {
+          handleGateClick(currentGateIndex);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
